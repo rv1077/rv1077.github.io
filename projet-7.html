@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kandinsky – Mon portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-projet">
+ 
+  <a class="retour" href="index.html">← Retour au portfolio</a>
+ 
+  <!-- 1. NOM DU PROJET + PHRASE D'ACCROCHE -->
+  <header class="projet-tete">
+    <h1 class="projet-titre">Kandinsky</h1>
+    <p class="accroche">La musique des couleurs, philharmonie de Paris.</p>
+  </header>
+ 
+  <main>
+    <!-- 2. VIDÉO : ajoute src="VAIDIS Roman moving poster.mp4" dans la balise <video> ci-dessous
+         (le fichier vidéo doit être dans le même dossier que cette page) -->
+    <div class="bloc-video">
+      <div class="video-cadre">
+        <span class="etiquette">motion design</span>
+        <video src="VAIDIS Roman moving poster.mp4" playsinline preload="metadata" aria-label="Motion design Kandinsky"></video>
+        <div class="commandes">
+          <input class="progression" id="progression" type="range" min="0" max="1000" value="0" step="1" aria-label="Avancement de la vidéo">
+          <div class="temps">
+            <output id="t-courant">0:00</output>
+            <div class="boutons">
+              <button class="bouton-lecteur" id="lecture" type="button" aria-label="Lecture"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg></button>
+              <button class="bouton-lecteur" id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h3.5v13H3zM9.5 1.5H13v13H9.5z"/></svg></button>
+            </div>
+            <output id="t-total">0:00</output>
+          </div>
+        </div>
+      </div>
+      <div class="zone-btn">
+        <a class="telecharger" href="VAIDIS Roman moving poster.mp4" download>Télécharger la vidéo</a>
+      </div>
+    </div>
+ 
+    <!-- 3. TEXTE QUI EXPLIQUE LE PROJET (un <p> par paragraphe) -->
+    <section class="projet-texte" aria-label="Présentation du projet">
+      <p>L'objectif de ce projet etait de créer une expérience immersive autour d'un tableau célèbre de kandinsky. J'ai choisi 'Plusieurs cercles' fait en 1926. Ce motion design représente la dynamique et la vitalité de l'art de kandinsky. Ce moving poster illustre l'exposition de Wasily Kandinsky à la philharmonie de Paris.</p>
+    </section>
+  </main>
+ 
+  <!-- Barre de défilement personnalisée (identique à la page d'accueil) -->
+  <div class="ascenseur" id="ascenseur" aria-hidden="true">
+    <div class="curseur" id="curseur"></div>
+  </div>
+ 
+<script>
+(() => {
+  const piste = document.getElementById('ascenseur');
+  const curseur = document.getElementById('curseur');
+  const racine = document.documentElement;
+ 
+  // Taille et position du curseur selon le défilement de la page
+  function maj() {
+    const defilable = racine.scrollHeight - innerHeight;
+    piste.hidden = defilable <= 0;
+    if (defilable <= 0) return;
+    const hPiste = piste.clientHeight;
+    const hCurseur = 40;
+    curseur.style.height = hCurseur + 'px';
+    curseur.style.transform = `translateY(${(scrollY / defilable) * (hPiste - hCurseur)}px)`;
+  }
+  addEventListener('scroll', maj, { passive: true });
+  addEventListener('resize', maj);
+  addEventListener('load', maj);
+  maj();
+ 
+  // Glisser le curseur ou cliquer sur la piste pour faire défiler
+  function allerA(clientY) {
+    const r = piste.getBoundingClientRect();
+    const h = curseur.offsetHeight;
+    const ratio = Math.min(1, Math.max(0, (clientY - r.top - h / 2) / (r.height - h)));
+    scrollTo(0, ratio * (racine.scrollHeight - innerHeight));
+  }
+  piste.addEventListener('pointerdown', e => {
+    piste.setPointerCapture(e.pointerId);
+    allerA(e.clientY);
+    const bouge = ev => allerA(ev.clientY);
+    const fin = () => { piste.removeEventListener('pointermove', bouge); piste.removeEventListener('pointerup', fin); };
+    piste.addEventListener('pointermove', bouge);
+    piste.addEventListener('pointerup', fin);
+  });
+ 
+  // Lecteur vidéo
+  const cadre = document.querySelector('.video-cadre');
+  const video = cadre.querySelector('video');
+  const btnPlay = document.getElementById('lecture');
+  const btnPause = document.getElementById('pause');
+  const barre = document.getElementById('progression');
+  const tCourant = document.getElementById('t-courant');
+  const tTotal = document.getElementById('t-total');
+  const fmt = s => { s = isFinite(s) ? s : 0; return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+  const aVideo = !!video.getAttribute('src');
+  if (aVideo) cadre.classList.add('avec-video');
+  const etat = () => { btnPlay.classList.toggle('actif', !video.paused); btnPause.classList.toggle('actif', video.paused && video.currentTime > 0); };
+  btnPlay.addEventListener('click', () => { if (aVideo) video.play().catch(() => {}); });
+  btnPause.addEventListener('click', () => aVideo && video.pause());
+  video.addEventListener('click', () => { if (video.paused) video.play().catch(() => {}); else video.pause(); });
+  video.addEventListener('play', etat);
+  video.addEventListener('pause', etat);
+  const meta = () => {
+    tTotal.textContent = fmt(video.duration);
+    if (video.videoWidth) {
+      cadre.style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
+      cadre.parentElement.style.setProperty('--ratio', video.videoWidth / video.videoHeight);
+    }
+  };
+  video.addEventListener('loadedmetadata', meta);
+  if (video.readyState >= 1) meta();   // au cas où la vidéo serait déjà chargée
+  video.addEventListener('timeupdate', () => {
+    tCourant.textContent = fmt(video.currentTime);
+    const p = video.duration ? video.currentTime / video.duration * 100 : 0;
+    barre.value = p * 10;
+    barre.style.setProperty('--p', p + '%');
+  });
+  barre.addEventListener('input', () => {
+    if (!video.duration) return;
+    video.currentTime = barre.value / 1000 * video.duration;
+    barre.style.setProperty('--p', barre.value / 10 + '%');
+  });
+  // Si la vidéo est introuvable ou illisible : message clair au lieu d'un lecteur muet
+  const etiquette = cadre.querySelector('.etiquette');
+  video.addEventListener('error', () => {
+    if (!aVideo) return;
+    cadre.classList.remove('avec-video');
+    video.style.display = 'none';
+    etiquette.textContent = 'Vidéo illisible ou introuvable. Utilise le bouton « Télécharger la vidéo ».';
+    etiquette.style.padding = '0 1.5rem';
+    etiquette.style.textAlign = 'center';
+  });
+})();
+</script>
+</body>
+</html>
