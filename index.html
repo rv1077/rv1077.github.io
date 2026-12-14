@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon portfolio – Roman Vaidis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+ 
+  <header class="entete">
+    <h1>Mon <span class="degrade">portfolio</span></h1>
+    <p class="presentation">Je m’appelle Roman Vaidis, mon objectif est de devenir graphiste/motion designer. Passionné par le numérique et le dessin depuis tout petit, je me suis dit pourquoi pas en faire mon métier. Voici quelques aperçus de mes motions designs.</p>
+  </header>
+ 
+  <main>
+    <section class="projets" aria-label="Mes motions designs">
+      <ul class="grille">
+        <li>
+          <a class="carte" href="projet-2.html" aria-label="Voir le projet Nideet">
+            <div class="miniature"><img src="projet-2.jpg" alt="Miniature du projet Nideet"></div>
+          </a>
+        </li>
+        <li>
+          <a class="carte" href="projet-5.html" aria-label="Voir le projet Georgia O’Keeffe">
+            <div class="miniature"><img src="projet-5.jpg" alt="Miniature du projet Georgia O’Keeffe"></div>
+          </a>
+        </li>
+        <li>
+          <a class="carte" href="projet-6.html" aria-label="Voir le projet Remains">
+            <div class="miniature"><img src="projet-6.jpg" alt="Miniature du projet Remains"></div>
+          </a>
+        </li>
+        <li>
+          <a class="carte" href="projet-7.html" aria-label="Voir le projet Kandinsky">
+            <div class="miniature"><img src="projet-7.jpg" alt="Miniature du projet Kandinsky"></div>
+          </a>
+        </li>
+        <li>
+          <a class="carte" href="projet-8.html" aria-label="Voir le projet Paris Podcast Festival">
+            <div class="miniature"><img src="projet-8.jpg" alt="Miniature du projet Paris Podcast Festival"></div>
+          </a>
+        </li>
+      </ul>
+    </section>
+ 
+    <section class="cv" aria-labelledby="titre-cv">
+      <h2 id="titre-cv">Mon CV</h2>
+      <button class="cv-apercu" id="ouvrir-cv" aria-label="Agrandir mon CV">
+        <img src="cv.jpg" alt="Aperçu de mon CV">
+        <span class="cv-indice">Cliquer pour agrandir</span>
+      </button>
+      <p><a class="telecharger" href="cv.pdf" download>Télécharger mon CV</a></p>
+    </section>
+  </main>
+ 
+ 
+  <!-- CV en grand -->
+  <dialog class="cv-fenetre" id="fenetre-cv" aria-label="Mon CV en grand">
+    <div class="cv-barre">
+      <a class="telecharger" href="cv.pdf" download>Télécharger le CV</a>
+      <button class="cv-fermer" id="fermer-cv">Fermer</button>
+    </div>
+    <img src="cv.jpg" alt="Mon CV">
+  </dialog>
+ 
+  <!-- Barre de défilement personnalisée (décorative, le défilement normal reste actif) -->
+  <div class="ascenseur" id="ascenseur" aria-hidden="true">
+    <div class="curseur" id="curseur"></div>
+  </div>
+ 
+<script>
+(() => {
+  const piste = document.getElementById('ascenseur');
+  const curseur = document.getElementById('curseur');
+  const racine = document.documentElement;
+ 
+  // Taille et position du curseur selon le défilement de la page
+  function maj() {
+    const defilable = racine.scrollHeight - innerHeight;
+    piste.hidden = defilable <= 0;
+    if (defilable <= 0) return;
+    const hPiste = piste.clientHeight;
+    const hCurseur = 40;
+    curseur.style.height = hCurseur + 'px';
+    curseur.style.transform = `translateY(${(scrollY / defilable) * (hPiste - hCurseur)}px)`;
+  }
+  addEventListener('scroll', maj, { passive: true });
+  addEventListener('resize', maj);
+  addEventListener('load', maj);
+  maj();
+ 
+  // Glisser le curseur ou cliquer sur la piste pour faire défiler
+  function allerA(clientY) {
+    const r = piste.getBoundingClientRect();
+    const h = curseur.offsetHeight;
+    const ratio = Math.min(1, Math.max(0, (clientY - r.top - h / 2) / (r.height - h)));
+    scrollTo(0, ratio * (racine.scrollHeight - innerHeight));
+  }
+  piste.addEventListener('pointerdown', e => {
+    piste.setPointerCapture(e.pointerId);
+    allerA(e.clientY);
+    const bouge = ev => allerA(ev.clientY);
+    const fin = () => { piste.removeEventListener('pointermove', bouge); piste.removeEventListener('pointerup', fin); };
+    piste.addEventListener('pointermove', bouge);
+    piste.addEventListener('pointerup', fin);
+  });
+  // CV : clic sur l'aperçu = affichage en grand
+  const fenetre = document.getElementById('fenetre-cv');
+  document.getElementById('ouvrir-cv').addEventListener('click', () => fenetre.showModal());
+  document.getElementById('fermer-cv').addEventListener('click', () => fenetre.close());
+  fenetre.addEventListener('click', e => { if (e.target === fenetre) fenetre.close(); });
+})();
+</script>
+</body>
+</html>
